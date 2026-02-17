@@ -1,0 +1,419 @@
+<!DOCTYPE html>
+<html lang="en" class="h-full">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Christian History Learning Hub</title>
+  <script src="https://cdn.tailwindcss.com/3.4.17"></script>
+  <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@400;600;700&family=Crimson+Text:ital,wght@0,400;0,600;1,400&display=swap" rel="stylesheet">
+  <style>
+    * { box-sizing: border-box; }
+    html, body { height: 100%; width: 100%; }
+    .font-cinzel { font-family: 'Cinzel', serif; }
+    .font-crimson { font-family: 'Crimson Text', serif; }
+
+    .flip-card {
+      perspective: 1000px;
+      height: 150px;
+      cursor: pointer;
+    }
+
+    .flip-card-inner {
+      position: relative;
+      width: 100%;
+      height: 100%;
+      transition: transform 0.6s;
+      transform-style: preserve-3d;
+    }
+
+    .flip-card.flipped .flip-card-inner {
+      transform: rotateY(180deg);
+    }
+
+    .flip-card-front, .flip-card-back {
+      position: absolute;
+      width: 100%;
+      height: 100%;
+      backface-visibility: hidden;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      padding: 1rem;
+      border-radius: 12px;
+      font-weight: bold;
+    }
+
+    .flip-card-front {
+      background: linear-gradient(135deg, rgba(201, 162, 39, 0.3), rgba(201, 162, 39, 0.1));
+      border: 2px solid #c9a227;
+      color: #c9a227;
+    }
+
+    .flip-card-back {
+      background: linear-gradient(135deg, #c9a227, #a67c1a);
+      color: #1a1a2e;
+      transform: rotateY(180deg);
+    }
+
+    .flip-card.matched .flip-card-back {
+      background: linear-gradient(135deg, #4cb050, #388e3c);
+    }
+
+    .tab-content {
+      display: none;
+    }
+
+    .tab-content.active {
+      display: block;
+    }
+
+    .nav-button {
+      transition: all 0.3s ease;
+    }
+
+    .nav-button.active {
+      border-bottom: 3px solid #c9a227;
+      color: #c9a227 !important;
+    }
+
+    @keyframes fadeInUp {
+      from {
+        opacity: 0;
+        transform: translateY(20px);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+
+    .animate-in {
+      animation: fadeInUp 0.5s ease;
+    }
+  </style>
+</head>
+<body class="h-full w-full overflow-auto font-crimson" style="background-color: #1a1a2e; color: #f4f0e6;">
+  
+  <!-- Navigation -->
+  <nav class="sticky top-0 z-50 backdrop-blur-md" style="background-color: rgba(26, 26, 46, 0.95); border-bottom: 1px solid rgba(201, 162, 39, 0.2);">
+    <div class="max-w-6xl mx-auto flex justify-center divide-x" style="divide-color: rgba(201, 162, 39, 0.2);">
+      <button class="nav-button active flex-1 py-4 text-center font-cinzel font-bold" onclick="switchTab(event, 'timeline')" style="color: #c9a227;">📜 Timeline</button>
+      <button class="nav-button flex-1 py-4 text-center font-cinzel font-bold" onclick="switchTab(event, 'matching')" style="color: #a0a0b0;">🎮 Match</button>
+      <button class="nav-button flex-1 py-4 text-center font-cinzel font-bold" onclick="switchTab(event, 'quiz')" style="color: #a0a0b0;">✏️ Quiz</button>
+    </div>
+  </nav>
+
+  <!-- Timeline Tab -->
+  <section id="timeline" class="tab-content active w-full">
+    <div class="max-w-5xl mx-auto px-4 py-12">
+      <header class="text-center mb-12">
+        <h1 class="font-cinzel text-5xl font-bold mb-4" style="color: #c9a227;">Christian History Timeline</h1>
+        <p class="text-xl mb-2" style="color: #c9a227;">4000 BCE – 100 CE</p>
+        <p style="color: #a0a0b0;">18 pivotal events that shaped Christianity</p>
+      </header>
+
+      <div id="timeline-list" class="space-y-6">
+        <!-- Timeline events will be inserted here -->
+      </div>
+    </div>
+  </section>
+
+  <!-- Matching Game Tab -->
+  <section id="matching" class="tab-content w-full">
+    <div class="max-w-4xl mx-auto px-4 py-12">
+      <header class="text-center mb-12">
+        <h2 class="font-cinzel text-4xl font-bold mb-4" style="color: #c9a227;">Match Events to Descriptions</h2>
+        <p style="color: #a0a0b0;">Click cards to flip them. Find all matching pairs!</p>
+        <div class="mt-6 flex justify-between items-center">
+          <span style="color: #a0a0b0;">Matched: <span id="match-count" style="color: #c9a227; font-weight: bold;">0</span>/9</span>
+          <button onclick="resetMatching()" class="px-6 py-2 rounded-lg font-cinzel font-bold" style="background-color: #c9a227; color: #1a1a2e;">Reset</button>
+        </div>
+      </header>
+
+      <div id="matching-grid" class="grid grid-cols-3 gap-4 mb-8">
+        <!-- Matching cards will be inserted here -->
+      </div>
+
+      <div id="matching-complete" class="hidden text-center p-8 rounded-lg" style="background-color: rgba(76, 175, 80, 0.1); border: 2px solid #4cb050;">
+        <p class="text-2xl font-cinzel font-bold mb-4" style="color: #4cb050;">🎉 Perfect! All pairs matched!</p>
+        <button onclick="switchTab(event, 'quiz')" class="px-8 py-3 rounded-lg font-cinzel font-bold" style="background-color: #c9a227; color: #1a1a2e;">Take the Quiz →</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- Quiz Tab -->
+  <section id="quiz" class="tab-content w-full">
+    <div class="max-w-3xl mx-auto px-4 py-12">
+      <header class="text-center mb-12">
+        <h2 class="font-cinzel text-4xl font-bold mb-4" style="color: #c9a227;">Christian History Quiz</h2>
+        <p style="color: #a0a0b0;">Test your knowledge!</p>
+      </header>
+
+      <div id="quiz-progress" class="mb-8">
+        <div class="flex justify-between mb-2" style="color: #a0a0b0;">
+          <span>Question <span id="q-num">1</span> of 10</span>
+          <span style="color: #c9a227; font-weight: bold;">Score: <span id="q-score">0</span></span>
+        </div>
+        <div class="h-2 rounded-full" style="background-color: rgba(201, 162, 39, 0.2);">
+          <div id="progress" class="h-full rounded-full transition-all" style="background-color: #c9a227; width: 0%;"></div>
+        </div>
+      </div>
+
+      <div id="quiz-display"></div>
+
+      <div id="quiz-results" class="hidden text-center p-8 rounded-lg" style="background-color: rgba(201, 162, 39, 0.1); border: 2px solid #c9a227;">
+        <p class="font-cinzel text-3xl font-bold mb-4" style="color: #c9a227;">Quiz Complete!</p>
+        <p class="text-5xl font-cinzel font-bold mb-4" id="final-score" style="color: #c9a227;">0%</p>
+        <p class="mb-6" id="score-msg" style="color: #a0a0b0;">Great work!</p>
+        <button onclick="restartQuiz()" class="px-8 py-3 rounded-lg font-cinzel font-bold" style="background-color: #c9a227; color: #1a1a2e;">Retake Quiz</button>
+      </div>
+    </div>
+  </section>
+
+  <script>
+    const events = [
+      { year: "~4000 BCE", title: "Creation & Biblical Chronology", desc: "Foundation of Christian belief" },
+      { year: "~2348 BCE", title: "The Flood Narrative", desc: "Judgment and covenant theology" },
+      { year: "~2000 BCE", title: "Abraham & Covenant", desc: "Promise of blessing to all nations" },
+      { year: "~1446 BCE", title: "The Exodus", desc: "God liberates Israel from Egypt" },
+      { year: "~1010 BCE", title: "Davidic Covenant", desc: "Promise of eternal dynasty" },
+      { year: "~722 BCE", title: "Northern Kingdom Falls", desc: "Assyria scatters Israel" },
+      { year: "~586 BCE", title: "Babylonian Exile", desc: "Temple destroyed, people exiled" },
+      { year: "~539 BCE", title: "Return & Second Temple", desc: "Restoration after exile" },
+      { year: "~5-4 BCE", title: "Birth of Jesus", desc: "Incarnation during Roman rule" },
+      { year: "~28-30 CE", title: "Jesus's Ministry", desc: "Teaching and miracles" },
+      { year: "~30 CE", title: "Crucifixion", desc: "Jesus's redemptive death" },
+      { year: "~30 CE", title: "Resurrection", desc: "Jesus rises from dead" },
+      { year: "~33 CE", title: "Pentecost", desc: "Holy Spirit descends, Church born" },
+      { year: "~35-36 CE", title: "Conversion of Paul", desc: "Persecutor becomes apostle" },
+      { year: "~48-50 CE", title: "Council of Jerusalem", desc: "Christianity becomes universal" },
+      { year: "~64-70 CE", title: "Persecution & Temple Destruction", desc: "Rome destroys Temple" },
+      { year: "~70-100 CE", title: "Gospel Writing", desc: "Gospels preserve Jesus's story" },
+      { year: "~95 CE", title: "Revelation Written", desc: "Cosmic hope against oppression" }
+    ];
+
+    const pairs = [
+      { event: "The Exodus", desc: "God liberates Israel from Egypt" },
+      { event: "Birth of Jesus", desc: "Incarnation during Roman rule" },
+      { event: "Crucifixion", desc: "Jesus's redemptive death" },
+      { event: "Resurrection", desc: "Jesus rises from dead" },
+      { event: "Pentecost", desc: "Holy Spirit descends, Church born" },
+      { event: "Council of Jerusalem", desc: "Christianity becomes universal" },
+      { event: "Temple Destruction", desc: "Rome destroys Jerusalem Temple" },
+      { event: "Gospel Writing", desc: "Gospels preserve Jesus's story" },
+      { event: "Davidic Covenant", desc: "Promise of eternal dynasty" }
+    ];
+
+    const questions = [
+      { q: "Which event marks the Church's birth?", opts: ["Birth of Jesus", "Crucifixion", "Pentecost", "Paul's conversion"], ans: 2, exp: "Pentecost is when the Holy Spirit descended and the first Christians gathered." },
+      { q: "What did Abraham's covenant promise?", opts: ["Military victory", "Blessing to all nations", "Temple building", "Law and order"], ans: 1, exp: "God promised Abraham that through his descendants all nations would be blessed." },
+      { q: "Who was a former persecutor of Christians?", opts: ["Peter", "John", "Paul", "James"], ans: 2, exp: "Paul (Saul) persecuted Christians before his conversion on the Damascus Road." },
+      { q: "What event destroyed the Jerusalem Temple?", opts: ["Babylonian conquest", "Roman-Jewish War", "Assyrian invasion", "Persian conquest"], ans: 1, exp: "Rome destroyed the Second Temple in 70 CE during the First Jewish-Roman War." },
+      { q: "Who led the Exodus from Egypt?", opts: ["Abraham", "David", "Moses", "Joshua"], ans: 2, exp: "Moses led God's liberation of Israel from Egyptian slavery." },
+      { q: "What did the Council of Jerusalem decide?", opts: ["Jesus's deity", "Gentile inclusion without Jewish Law", "Gospel canonization", "Temple worship rules"], ans: 1, exp: "The Council decided gentile converts didn't need to follow Mosaic Law." },
+      { q: "When was Jesus born?", opts: ["Babylonian exile", "Roman occupation", "Judges period", "Persian rule"], ans: 1, exp: "Jesus was born during Roman occupation under Herod the Great." },
+      { q: "Which Gospel was written first?", opts: ["Matthew", "Mark", "Luke", "John"], ans: 1, exp: "Mark is the earliest Gospel, written around 70 CE." },
+      { q: "What did David's covenant promise?", opts: ["End of war", "Eternal dynasty", "Temple destruction", "Priesthood"], ans: 1, exp: "God promised David an eternal kingdom and descendant on the throne." },
+      { q: "What does Paul emphasize for salvation?", opts: ["Mosaic Law", "Good works", "Justification by faith", "Ritual purity"], ans: 2, exp: "Paul emphasized that salvation comes through faith in Christ, not works of the Law." }
+    ];
+
+    let matchCount = 0;
+    let flipped = [];
+    let matched = [];
+    let quizAnswers = {};
+    let currentQ = 0;
+    let isChecking = false;
+
+    function renderTimeline() {
+      const html = events.map((e, i) => `
+        <div class="animate-in p-6 rounded-lg" style="background-color: #252542; border-left: 4px solid #c9a227;">
+          <div class="font-cinzel text-sm font-bold mb-2" style="color: #c9a227;">${e.year}</div>
+          <h3 class="font-cinzel text-xl font-bold mb-2">${e.title}</h3>
+          <p style="color: #a0a0b0;">${e.desc}</p>
+        </div>
+      `).join('');
+      document.getElementById('timeline-list').innerHTML = html;
+    }
+
+    function renderMatching() {
+      let items = [];
+      pairs.forEach(p => {
+        items.push({ type: 'event', text: p.event, pair: p.event });
+        items.push({ type: 'desc', text: p.desc, pair: p.event });
+      });
+      items = items.sort(() => Math.random() - 0.5);
+      
+      const html = items.map((item, i) => `
+        <div class="flip-card" onclick="flipCard(${i})" data-pair="${item.pair}" data-id="${i}">
+          <div class="flip-card-inner">
+            <div class="flip-card-front">?</div>
+            <div class="flip-card-back">${item.text}</div>
+          </div>
+        </div>
+      `).join('');
+      document.getElementById('matching-grid').innerHTML = html;
+      matchCount = 0;
+      flipped = [];
+      matched = [];
+      isChecking = false;
+      document.getElementById('match-count').textContent = '0';
+      document.getElementById('matching-complete').classList.add('hidden');
+    }
+
+    function flipCard(i) {
+      if (isChecking) return;
+      
+      const card = document.querySelectorAll('.flip-card')[i];
+      if (card.classList.contains('matched') || flipped.includes(i)) return;
+      
+      card.classList.add('flipped');
+      flipped.push(i);
+      
+      if (flipped.length === 2) {
+        isChecking = true;
+        const pair1 = document.querySelectorAll('.flip-card')[flipped[0]].dataset.pair;
+        const pair2 = document.querySelectorAll('.flip-card')[flipped[1]].dataset.pair;
+        
+        if (pair1 === pair2) {
+          document.querySelectorAll('.flip-card')[flipped[0]].classList.add('matched');
+          document.querySelectorAll('.flip-card')[flipped[1]].classList.add('matched');
+          matched.push(pair1);
+          matchCount++;
+          document.getElementById('match-count').textContent = matchCount;
+          flipped = [];
+          isChecking = false;
+          
+          if (matchCount === 9) {
+            document.getElementById('matching-complete').classList.remove('hidden');
+          }
+        } else {
+          setTimeout(() => {
+            document.querySelectorAll('.flip-card')[flipped[0]].classList.remove('flipped');
+            document.querySelectorAll('.flip-card')[flipped[1]].classList.remove('flipped');
+            flipped = [];
+            isChecking = false;
+          }, 1200);
+        }
+      }
+    }
+
+    function resetMatching() {
+      renderMatching();
+    }
+
+    function showQuestion() {
+      if (currentQ >= questions.length) {
+        showResults();
+        return;
+      }
+      
+      const q = questions[currentQ];
+      const answered = quizAnswers[currentQ] !== undefined;
+      
+      let html = `
+        <div>
+          <h3 class="font-cinzel text-xl font-bold mb-6">${q.q}</h3>
+          <div class="space-y-3 mb-8">
+      `;
+      
+      q.opts.forEach((opt, i) => {
+        let style = 'background-color: #252542; border: 2px solid rgba(201, 162, 39, 0.3); color: #f4f0e6;';
+        let disabled = '';
+        
+        if (answered) {
+          if (i === quizAnswers[currentQ] && i === q.ans) {
+            style = 'background-color: rgba(76, 175, 80, 0.3); border: 2px solid #4cb050; color: #f4f0e6;';
+          } else if (i === quizAnswers[currentQ] && i !== q.ans) {
+            style = 'background-color: rgba(244, 67, 54, 0.3); border: 2px solid #f44336; color: #f4f0e6;';
+          } else if (i === q.ans) {
+            style = 'background-color: rgba(76, 175, 80, 0.3); border: 2px solid #4cb050; color: #f4f0e6;';
+          }
+          disabled = 'disabled';
+        }
+        
+        html += `
+          <button class="w-full p-4 text-left rounded-lg" style="${style};" ${disabled} onclick="selectAnswer(${i})">
+            <span style="color: #c9a227; font-weight: bold;">${String.fromCharCode(65 + i)}.</span> ${opt}
+          </button>
+        `;
+      });
+      
+      html += `</div>`;
+      
+      if (answered) {
+        html += `
+          <div class="p-4 rounded-lg mb-6" style="background-color: rgba(201, 162, 39, 0.1); border: 2px solid #c9a227;">
+            <p class="font-cinzel font-bold mb-2" style="color: #c9a227;">📖 Explanation</p>
+            <p style="color: #d0d0d8;">${q.exp}</p>
+          </div>
+          <button onclick="nextQuestion()" class="w-full py-3 rounded-lg font-cinzel font-bold" style="background-color: #c9a227; color: #1a1a2e;">
+            ${currentQ === questions.length - 1 ? 'See Results' : 'Next Question'}
+          </button>
+        `;
+      }
+      
+      html += `</div>`;
+      
+      document.getElementById('quiz-display').innerHTML = html;
+      document.getElementById('q-num').textContent = currentQ + 1;
+      document.getElementById('progress').style.width = ((currentQ + 1) / questions.length * 100) + '%';
+      
+      let correctCount = 0;
+      for (let i = 0; i < questions.length; i++) {
+        if (quizAnswers[i] === questions[i].ans) correctCount++;
+      }
+      document.getElementById('q-score').textContent = correctCount;
+    }
+
+    function selectAnswer(i) {
+      quizAnswers[currentQ] = i;
+      showQuestion();
+    }
+
+    function nextQuestion() {
+      currentQ++;
+      showQuestion();
+    }
+
+    function showResults() {
+      let correctCount = 0;
+      for (let i = 0; i < questions.length; i++) {
+        if (quizAnswers[i] === questions[i].ans) correctCount++;
+      }
+      const pct = Math.round((correctCount / questions.length) * 100);
+      
+      document.getElementById('quiz-progress').style.display = 'none';
+      document.getElementById('quiz-display').style.display = 'none';
+      document.getElementById('quiz-results').classList.remove('hidden');
+      
+      document.getElementById('final-score').textContent = pct + '%';
+      
+      let msg = pct === 100 ? '🌟 Perfect Score!' : pct >= 80 ? '🎉 Excellent!' : pct >= 60 ? '👍 Good effort!' : '📚 Keep studying!';
+      document.getElementById('score-msg').textContent = msg;
+    }
+
+    function restartQuiz() {
+      quizAnswers = {};
+      currentQ = 0;
+      document.getElementById('quiz-progress').style.display = 'block';
+      document.getElementById('quiz-display').style.display = 'block';
+      document.getElementById('quiz-results').classList.add('hidden');
+      showQuestion();
+    }
+
+    function switchTab(e, tab) {
+      document.querySelectorAll('.tab-content').forEach(t => t.classList.remove('active'));
+      document.getElementById(tab).classList.add('active');
+      
+      document.querySelectorAll('.nav-button').forEach(b => b.classList.remove('active'));
+      e.target.classList.add('active');
+      
+      if (tab === 'matching' && document.getElementById('matching-grid').innerHTML === '') renderMatching();
+      if (tab === 'quiz' && document.getElementById('quiz-display').innerHTML === '') showQuestion();
+    }
+
+    renderTimeline();
+  </script>
+<script>(function(){function c(){var b=a.contentDocument||a.contentWindow.document;if(b){var d=b.createElement('script');d.innerHTML="window.__CF$cv$params={r:'9cf7f014a1802d49',t:'MTc3MTM1OTEyNy4wMDAwMDA='};var a=document.createElement('script');a.nonce='';a.src='/cdn-cgi/challenge-platform/scripts/jsd/main.js';document.getElementsByTagName('head')[0].appendChild(a);";b.getElementsByTagName('head')[0].appendChild(d)}}if(document.body){var a=document.createElement('iframe');a.height=1;a.width=1;a.style.position='absolute';a.style.top=0;a.style.left=0;a.style.border='none';a.style.visibility='hidden';document.body.appendChild(a);if('loading'!==document.readyState)c();else if(window.addEventListener)document.addEventListener('DOMContentLoaded',c);else{var e=document.onreadystatechange||function(){};document.onreadystatechange=function(b){e(b);'loading'!==document.readyState&&(document.onreadystatechange=e,c())}}}})();</script></body>
+</html>
